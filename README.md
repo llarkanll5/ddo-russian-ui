@@ -4,6 +4,9 @@ Source code of the installer published on Nexus Mods: https://www.nexusmods.com/
 
 Русификатор **только интерфейса** (меню, окна, подсказки, магазины, крафт, пешки, кланы, настройки, обучение).
 Предметы, оружие, враги, имена NPC, локации, квесты, навыки и достижения остаются на английском.
+**Статус:** сейчас переведён только интерфейс (UI). Полный перевод (предметы, оружие, навыки, враги, NPC, локации, квесты) в работе.  
+**Status:** UI only for now; the full translation (items, weapons, skills, enemies, NPCs, locations, quests) is in progress.
+
 Вики сообщества: https://dogmarising.fandom.com/ru/wiki/Dogma_Rising_%D0%92%D0%B8%D0%BA%D0%B8
 
 ## What it does / Что делает
