@@ -43,8 +43,8 @@ build_exe.bat
 which runs: `pyinstaller --noconfirm --onefile --windowed --name DDO_Russian_UI --add-data "translations.json.gz;data" --add-data "fontarcs.json;data" --add-data "word_specs.json;data" ddo_ru_ui.py`
 
 ## Changelog
-* **v1.2 (2026-12-12)** — picture-text sheets redrawn again (title menu, result/HUD banners, RETRY); UI table refreshed.
-* v1.1 (2026-12-06) — picture-text words added, shop list width fix, font/string updates.
+* **v1.1 (2026-12-12)** — picture-text sheets redrawn again (title menu, result/HUD banners, RETRY); UI table refreshed.
+* v1.0.1 (2026-12-06) — picture-text words added, shop list width fix, font/string updates (not published on Nexus).
 * v1.0 (2026-12-04) — first public UI-only release.
 
 ## Notes

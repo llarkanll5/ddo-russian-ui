@@ -2,7 +2,7 @@
 Patches the player's OWN game archives locally; no game files are distributed. Backups: <arc>.orig next to each archive.
 Usage: GUI (double click) or  ddo_ru_ui.exe --path "<game folder>" --install | --uninstall"""
 import sys,os,json,gzip,shutil,struct,threading,argparse,traceback
-VERSION='1.2'
+VERSION='1.1'
 HERE=getattr(sys,'_MEIPASS',os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,HERE)
 from arc import read_arc,get,repack
