@@ -2,11 +2,11 @@
 Patches the player's OWN game archives locally; no game files are distributed. Backups: <arc>.orig next to each archive.
 Usage: GUI (double click) or  ddo_ru_ui.exe --path "<game folder>" --install | --uninstall"""
 import sys,os,json,gzip,shutil,struct,threading,argparse,traceback
-VERSION='1.0'
+VERSION='1.2'
 HERE=getattr(sys,'_MEIPASS',os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,HERE)
 from arc import read_arc,get,repack
-import gmd,patchfont
+import gmd,patchfont,wordtex
 B=chr(92)
 MANIFEST='ddo_ru_ui_manifest.json'
 FONT_JPN=('ui/00_font/ddo_font_jpn','ui/00_font/ddo_font_jpn_00_ID_HQ',dict(size=27,H=30,CW=24,BL=25))
@@ -33,22 +33,20 @@ def find_nativepc(path):
         if os.path.isdir(os.path.join(c,'rom')) and os.path.isdir(os.path.join(c,'rom','ui')): return c
     return None
 
-def _data(name):
-    for d in (os.path.join(HERE,'data'),HERE):  # exe bundles data/, the source repo keeps them next to the script
-        p=os.path.join(d,name)
-        if os.path.exists(p): return p
-    raise FileNotFoundError(name)
 def load_data():
-    t=json.load(gzip.open(_data('translations.json.gz'),'rt',encoding='utf-8'))
-    f=json.load(open(_data('fontarcs.json')))
-    return t,f
+    t=json.load(gzip.open(os.path.join(HERE,'data','translations.json.gz'),'rt',encoding='utf-8'))
+    f=json.load(open(os.path.join(HERE,'data','fontarcs.json')))
+    w=json.load(open(os.path.join(HERE,'data','word_specs.json'),encoding='utf-8'))   # picture-text (words drawn as textures)
+    return t,f,w
 
 def install(np,log=print,progress=lambda i,n:None):
     rom=os.path.join(np,'rom')
     if not os.path.exists(os.path.join(os.environ.get('WINDIR','C:/Windows'),'Fonts','segoeui.ttf')):
         raise RuntimeError('Не найден шрифт Segoe UI (Windows\\Fonts\\segoeui.ttf) / Segoe UI font not found')
-    table,fonts=load_data()
-    todo=sorted(set(table)|set(fonts))
+    table,fonts,wspecs=load_data()
+    wmap={}
+    for v in wspecs.values(): wmap.setdefault(B+v['arc'],[]).append(v)
+    todo=sorted(set(table)|set(fonts)|set(wmap))
     mp=os.path.join(np,MANIFEST)
     prev=json.load(open(mp)) if os.path.exists(mp) else []
     done=[];fcache={};nstr=0;miss=0
@@ -75,6 +73,10 @@ def install(np,log=print,progress=lambda i,n:None):
         for gn,fixes in GUI_PARAM.get(a,{}).items():
             ent=[x for x in e if x['name']==gn and x['type']==GUI_TYPE]
             if ent: repl[(gn,GUI_TYPE)]=set_obj_param(get(d,ent[0]),fixes)
+        for v in wmap.get(a,[]):   # picture words (HUD/menu banners) redrawn in Russian
+            ent=[x for x in e if x['name']==v['entry']]
+            if ent: repl[(v['entry'],ent[0]['type'])]=wordtex.patch_tex(get(d,ent[0]),v['size'],v['size'],v['specs']);nstr+=len(v['specs'])
+            else: log('нет текстуры / no texture: %s %s'%(a,v['entry']))
         tmp=p+'.ruw'
         repack(o,tmp,repl)
         if os.path.getsize(tmp)<1000: raise RuntimeError('bad archive built: '+a)
